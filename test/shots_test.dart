@@ -16,6 +16,7 @@ import 'package:dexi_movil/screens/communication_screens.dart';
 import 'package:dexi_movil/screens/finance_screens.dart';
 import 'package:dexi_movil/screens/inventory_screens.dart';
 import 'package:dexi_movil/screens/lab_screens.dart';
+import 'package:dexi_movil/screens/manual_screen.dart';
 import 'package:dexi_movil/screens/owner_screens.dart';
 import 'package:dexi_movil/screens/report_screens.dart';
 import 'package:dexi_movil/screens/consultation_screens.dart';
@@ -27,6 +28,7 @@ import 'package:dexi_movil/ui/common.dart';
 
 import 'app_test.dart' show json;
 import 'clinical_test.dart' show clinicalOptions;
+import 'manual_test.dart' show manual;
 import 'sales_test.dart' show salesOptions, saleJson;
 import 'communications_test.dart' show queueJson, followupsJson;
 import 'owner_test.dart' show summaryJson, commissionsJson;
@@ -248,6 +250,7 @@ final _client = MockClient((request) async {
     });
   }
   if (path.endsWith('/clinical/options')) return json(clinicalOptions);
+  if (path.endsWith('/manual')) return json(manual());
   if (path.endsWith('/reports/summary')) return json(summaryJson());
   if (path.contains('/reports/')) return json(clinicReport(money: true));
   if (path.endsWith('/reports')) return json(reportsMeta(money: true));
@@ -415,6 +418,7 @@ void main() {
     await _shot(tester, const SummaryScreen(), 'app-resumen');
     await _shot(tester, const ProfessionalCommissionsScreen(personalId: 1, since: '2026-11-10'), 'app-comisiones');
     await _shot(tester, const ReportsScreen(), 'app-reportes');
+    await _shot(tester, const ManualScreen(), 'app-manual');
     await _shot(tester, const LoginScreen(), 'app-login');
   });
 }
