@@ -23,6 +23,7 @@ Referencia: `../../vexi/vexi_movil` (misma arquitectura; se porta y se adapta a 
 - [x] Proyecto Flutter, `.gitignore`, identificador `net.sczsoft.dexi`, nombre «Dexi»
 - [x] Ícono (diente sin el texto, adaptable en Android) y pantalla de arranque con el logo
 - [x] Login con token Sanctum (`POST /auth/login`) — API ✅
+- [x] Login bloqueado por intentos fallidos: con el 429 `login_locked` el botón queda desactivado con «Podrás intentar en m:ss» y vuelve solo; si se bloqueó la cuenta (no la conexión), otro correo sí puede intentar (`test/login_lock_test.dart`)
 - [x] Token en almacenamiento seguro; sesión vencida → vuelve al login con aviso
 - [x] Selector de clínica (`X-Company-Id`) y cambio desde el menú o el perfil — API ✅ (`GET /me`)
 - [x] Menú según `permissions` y `plan.features` de `GET /me` (lo que no se puede, no se muestra)

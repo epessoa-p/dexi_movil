@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -76,15 +78,47 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscure = true;
   ApiException? _error;
 
+  // Bloqueo por intentos fallidos: el servidor dice cuántos segundos faltan.
+  int _secondsLeft = 0;
+  String? _lockReason;
+  String _lockedEmail = '';
+  Timer? _ticker;
+
   @override
   void dispose() {
+    _ticker?.cancel();
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
+  /// El botón se desactiva mientras dura el bloqueo. Si se bloqueó la cuenta (no
+  /// la conexión), escribir otro correo lo vuelve a habilitar: el servidor igual decide.
+  bool get _blocked => _secondsLeft > 0 && (_lockReason == 'ip' || _email.text.trim().toLowerCase() == _lockedEmail);
+
+  void _startLock(ApiException e) {
+    _ticker?.cancel();
+    _secondsLeft = e.retryAfter ?? 60;
+    _lockReason = e.reason;
+    _lockedEmail = _email.text.trim().toLowerCase();
+    // Si la app estuvo en segundo plano y el contador quedó atrasado, el
+    // servidor igual decide: respondería otra vez 429 con lo que falta.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return timer.cancel();
+      setState(() {
+        _secondsLeft--;
+        if (_secondsLeft <= 0) {
+          timer.cancel();
+          _error = null;
+        }
+      });
+    });
+  }
+
+  String _clock(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (_blocked || !_form.currentState!.validate()) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -92,7 +126,12 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await context.read<Session>().login(_email.text.trim(), _password.text, _deviceName());
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e);
+      if (mounted) {
+        setState(() {
+          _error = e;
+          if (e.isLoginLocked) _startLock(e);
+        });
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -139,6 +178,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         keyboardType: TextInputType.emailAddress,
                         autofillHints: const [AutofillHints.email],
                         textInputAction: TextInputAction.next,
+                        onChanged: (_) {
+                          if (_secondsLeft > 0) setState(() {});
+                        },
                         decoration: InputDecoration(
                           labelText: 'Correo',
                           prefixIcon: const Icon(Icons.mail_outline),
@@ -165,11 +207,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 24),
                       FilledButton(
-                        onPressed: _busy ? null : _submit,
+                        onPressed: _busy || _blocked ? null : _submit,
                         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                         child: _busy
                             ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                            : const Text('Ingresar'),
+                            : _blocked
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.lock_clock_outlined, size: 20),
+                                      const SizedBox(width: 8),
+                                      Text('Podrás intentar en ${_clock(_secondsLeft)}'),
+                                    ],
+                                  )
+                                : const Text('Ingresar'),
                       ),
                       const SizedBox(height: 16),
                       Text(
