@@ -5,6 +5,7 @@ import '../core/models.dart';
 import '../core/session.dart';
 import '../ui/common.dart';
 import 'agenda_screens.dart';
+import 'notification_screens.dart';
 import 'patient_screens.dart';
 import 'shell.dart';
 
@@ -28,6 +29,7 @@ class HomeScreen extends StatelessWidget {
             Expanded(child: Text(profile.company?.name ?? 'Dexi', overflow: TextOverflow.ellipsis)),
           ],
         ),
+        actions: const [NotificationBell(), SizedBox(width: 4)],
       ),
       body: Loader<Map<String, dynamic>>(
         load: () => context.session.api.get('/dashboard'),

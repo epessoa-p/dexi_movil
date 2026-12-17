@@ -145,6 +145,7 @@ Referencia: `../../vexi/vexi_movil` (misma arquitectura; se porta y se adapta a 
 - [x] Cambiar la contraseña (pide la actual; cierra las sesiones de otros teléfonos) — API ✅ `PUT /me/password`
 - [x] Plan y estado de la suscripción; aviso de solo lectura cuando venció
 - [x] **Manual de usuario** (menú › Cuenta): los mismos temas que la web, con buscador (sin tildes) y cada tema desplegable con sus pasos y «Fíjate en»; el servidor manda solo los temas del menú del usuario (permisos + plan), y en cada tema solo los pasos que su cargo puede hacer — API ✅ `GET /manual` (`ManualTest`, `test/manual_test.dart`)
+- [x] **Campana de notificaciones**: botón con globo en el Inicio (se refresca al volver a la app) y entrada «Notificaciones» en menú › Cuenta; lista lo que requiere atención (cada fila abre la pantalla que lo resuelve si la app la tiene) y las novedades de Dexi, que quedan vistas al abrirla — API ✅ `GET /notifications`, `POST /notifications/seen` (`NotificationsTest`, `test/notifications_test.dart`)
 - [ ] Notificaciones push (llegó el paciente, trabajo de laboratorio listo) — API: `POST /devices`
 - 🖥️ Configuración de la clínica, usuarios, roles y panel de la plataforma
 

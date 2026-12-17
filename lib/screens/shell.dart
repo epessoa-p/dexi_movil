@@ -13,6 +13,7 @@ import 'home_screen.dart';
 import 'inventory_screens.dart';
 import 'lab_screens.dart';
 import 'manual_screen.dart';
+import 'notification_screens.dart';
 import 'owner_screens.dart';
 import 'patient_screens.dart';
 import 'profile_screen.dart';
@@ -39,6 +40,7 @@ enum Section {
   myCommissions('Mis comisiones', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet),
   summary('Cómo va la clínica', Icons.insights_outlined, Icons.insights),
   reports('Reportes', Icons.bar_chart_outlined, Icons.bar_chart),
+  notifications('Notificaciones', Icons.notifications_outlined, Icons.notifications),
   manual('Manual de usuario', Icons.menu_book_outlined, Icons.menu_book),
   profile('Mi perfil', Icons.person_outline, Icons.person);
 
@@ -84,6 +86,7 @@ enum Section {
     Section.myCommissions => const MyCommissionsScreen(),
     Section.summary => const SummaryScreen(),
     Section.reports => const ReportsScreen(),
+    Section.notifications => const NotificationsScreen(),
     Section.manual => const ManualScreen(),
     Section.profile => const ProfileScreen(),
   };
@@ -101,7 +104,7 @@ const _groups = <(NavGroup, List<Section>)>[
   (NavGroup.equipo, [Section.commissions, Section.myCommissions]),
   (NavGroup.reportes, [Section.summary, Section.reports]),
   (NavGroup.comunicaciones, [Section.messages, Section.followups]),
-  (NavGroup.cuenta, [Section.manual, Section.profile]),
+  (NavGroup.cuenta, [Section.notifications, Section.manual, Section.profile]),
 ];
 
 /// La sección del menú (y su color) a la que pertenece cada pantalla.
